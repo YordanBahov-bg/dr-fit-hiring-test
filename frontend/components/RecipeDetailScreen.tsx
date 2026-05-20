@@ -28,8 +28,8 @@ export function RecipeDetailScreen({ recipeId, onBack }: Props) {
         setRecipe(data);
         setLoading(false);
       })
-      .catch((e) => {
-        setError(String(e));
+      .catch((e: unknown) => {
+        setError(e instanceof Error ? e.message : String(e));
         setLoading(false);
       });
   }, [recipeId]);

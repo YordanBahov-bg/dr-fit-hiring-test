@@ -31,8 +31,8 @@ export function RecipeListModal() {
         setRecipes(data);
         setLoading(false);
       })
-      .catch((e) => {
-        setError(String(e));
+      .catch((e: unknown) => {
+        setError(e instanceof Error ? e.message : String(e));
         setLoading(false);
       });
   }, []);
@@ -72,7 +72,9 @@ export function RecipeListModal() {
       />
       {filtered.length === 0 ? (
         <View style={styles.center}>
-          <Text style={styles.emptyText}>No recipes match "{query}".</Text>
+          <Text style={styles.emptyText}>
+            {query.trim() ? `No recipes match "${query.trim()}".` : 'No recipes available.'}
+          </Text>
         </View>
       ) : (
       <ScrollView style={styles.scroll} keyboardShouldPersistTaps="handled">
