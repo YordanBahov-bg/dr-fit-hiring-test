@@ -10,12 +10,14 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import { fetchRecipes, Recipe } from '../api/recipes';
+import { RecipeDetailScreen } from './RecipeDetailScreen';
 
 export function RecipeListModal() {
   const [recipes, setRecipes] = useState<Recipe[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [query, setQuery] = useState('');
+  const [selectedId, setSelectedId] = useState<number | null>(null);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -51,6 +53,10 @@ export function RecipeListModal() {
     );
   }
 
+  if (selectedId !== null) {
+    return <RecipeDetailScreen recipeId={selectedId} onBack={() => setSelectedId(null)} />;
+  }
+
   return (
     <View style={styles.container}>
       <Text style={styles.header}>Recipes</Text>
@@ -71,7 +77,12 @@ export function RecipeListModal() {
       ) : (
       <ScrollView style={styles.scroll} keyboardShouldPersistTaps="handled">
         {filtered.map((recipe) => (
-          <TouchableOpacity key={recipe.id} style={styles.card} activeOpacity={0.7}>
+          <TouchableOpacity
+            key={recipe.id}
+            style={styles.card}
+            activeOpacity={0.7}
+            onPress={() => setSelectedId(recipe.id)}
+          >
             {recipe.image ? (
               <Image source={{ uri: recipe.image }} style={styles.image} />
             ) : (
