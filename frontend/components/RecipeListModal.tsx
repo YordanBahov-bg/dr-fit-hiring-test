@@ -1,10 +1,11 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   View,
   Text,
   Image,
   ScrollView,
   StyleSheet,
+  TextInput,
   TouchableOpacity,
   ActivityIndicator,
 } from 'react-native';
@@ -14,6 +15,13 @@ export function RecipeListModal() {
   const [recipes, setRecipes] = useState<Recipe[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [query, setQuery] = useState('');
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return recipes;
+    return recipes.filter((r) => r.title.toLowerCase().includes(q));
+  }, [recipes, query]);
 
   useEffect(() => {
     fetchRecipes()
@@ -46,8 +54,23 @@ export function RecipeListModal() {
   return (
     <View style={styles.container}>
       <Text style={styles.header}>Recipes</Text>
-      <ScrollView style={styles.scroll}>
-        {recipes.map((recipe) => (
+      <TextInput
+        style={styles.search}
+        placeholder="Search recipes…"
+        placeholderTextColor="#999"
+        value={query}
+        onChangeText={setQuery}
+        autoCorrect={false}
+        autoCapitalize="none"
+        clearButtonMode="while-editing"
+      />
+      {filtered.length === 0 ? (
+        <View style={styles.center}>
+          <Text style={styles.emptyText}>No recipes match "{query}".</Text>
+        </View>
+      ) : (
+      <ScrollView style={styles.scroll} keyboardShouldPersistTaps="handled">
+        {filtered.map((recipe) => (
           <TouchableOpacity key={recipe.id} style={styles.card} activeOpacity={0.7}>
             {recipe.image ? (
               <Image source={{ uri: recipe.image }} style={styles.image} />
@@ -73,6 +96,7 @@ export function RecipeListModal() {
           </TouchableOpacity>
         ))}
       </ScrollView>
+      )}
     </View>
   );
 }
@@ -98,6 +122,23 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     paddingHorizontal: 20,
     paddingBottom: 12,
+  },
+  search: {
+    marginHorizontal: 16,
+    marginBottom: 12,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: '#e5e5e5',
+    backgroundColor: '#fafafa',
+    fontSize: 15,
+  },
+  emptyText: {
+    fontSize: 14,
+    color: '#666',
+    paddingHorizontal: 20,
+    textAlign: 'center',
   },
   scroll: {
     flex: 1,
