@@ -2,14 +2,14 @@ const API_BASE = 'http://localhost:8080';
 
 export type Ingredient = {
   name: string;
-  weight: number;
-  unit: string;
+  weight?: number;
+  unit?: string;
 };
 
 export type Recipe = {
   id: number;
   title: string;
-  image: string;
+  image: string | null;
   prep_time: number;
   ingredients: Ingredient[];
 };
