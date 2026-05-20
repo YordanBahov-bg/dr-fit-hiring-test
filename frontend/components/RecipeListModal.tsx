@@ -7,13 +7,17 @@ import {
   StyleSheet,
   TouchableOpacity,
   ActivityIndicator,
+  TextInput,
 } from 'react-native';
-import { fetchRecipes, Recipe } from '../api/recipes';
+import { fetchRecipes, Ingredient, Recipe } from '../api/recipes';
+import { RecipeDetailScreen } from './RecipeDetailScreen';
 
 export function RecipeListModal() {
   const [recipes, setRecipes] = useState<Recipe[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [search, setSearch] = useState('');
+  const [selected, setSelected] = useState<Recipe | null>(null);
 
   useEffect(() => {
     fetchRecipes()
@@ -43,23 +47,56 @@ export function RecipeListModal() {
     );
   }
 
+  if (selected) {
+    return <RecipeDetailScreen recipe={selected} onBack={() => setSelected(null)} />;
+  }
+
+  const filtered = recipes.filter((r) =>
+    r.title.toLowerCase().includes(search.toLowerCase())
+  );
+
   return (
     <View style={styles.container}>
       <Text style={styles.header}>Recipes</Text>
+      <TextInput
+        style={styles.searchInput}
+        placeholder="Search recipes..."
+        placeholderTextColor="#999"
+        value={search}
+        onChangeText={setSearch}
+        clearButtonMode="while-editing"
+        autoCorrect={false}
+      />
       <ScrollView style={styles.scroll}>
-        {recipes.map((recipe) => (
-          <TouchableOpacity key={recipe.id} style={styles.card} activeOpacity={0.7}>
-            <Image source={{ uri: recipe.image }} style={styles.image} />
+        {filtered.length === 0 && (
+          <Text style={styles.noResults}>No recipes match "{search}"</Text>
+        )}
+        {filtered.map((recipe) => (
+          <TouchableOpacity
+            key={recipe.id}
+            style={styles.card}
+            activeOpacity={0.7}
+            onPress={() => setSelected(recipe)}
+          >
+            {recipe.image ? (
+              <Image source={{ uri: recipe.image }} style={styles.image} />
+            ) : (
+              <View style={[styles.image, styles.imagePlaceholder]} />
+            )}
             <View style={styles.cardBody}>
               <Text style={styles.title}>{recipe.title}</Text>
               <Text style={styles.prepTime}>Prep: {recipe.prep_time} min</Text>
               <View style={styles.ingredientsBlock}>
                 <Text style={styles.ingredientsHeader}>Ingredients:</Text>
-                {recipe.ingredients.map((ing, idx) => (
-                  <Text key={idx} style={styles.ingredientLine}>
-                    • {ing.name} — {ing.weight}{ing.unit}
-                  </Text>
-                ))}
+                {Array.isArray(recipe.ingredients) ? (
+                  (recipe.ingredients as Ingredient[]).map((ing, idx) => (
+                    <Text key={idx} style={styles.ingredientLine}>
+                      • {ing.name} — {ing.weight}{ing.unit}
+                    </Text>
+                  ))
+                ) : (
+                  <Text style={styles.ingredientLine}>{recipe.ingredients}</Text>
+                )}
               </View>
             </View>
           </TouchableOpacity>
@@ -91,6 +128,24 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingBottom: 12,
   },
+  searchInput: {
+    marginHorizontal: 16,
+    marginBottom: 8,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: '#ddd',
+    backgroundColor: '#f9f9f9',
+    fontSize: 15,
+    color: '#111',
+  },
+  noResults: {
+    textAlign: 'center',
+    color: '#888',
+    marginTop: 40,
+    fontSize: 15,
+  },
   scroll: {
     flex: 1,
   },
@@ -111,6 +166,8 @@ const styles = StyleSheet.create({
   image: {
     width: '100%',
     height: 160,
+  },
+  imagePlaceholder: {
     backgroundColor: '#f0f0f0',
   },
   cardBody: {
