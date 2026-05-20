@@ -9,9 +9,9 @@ export type Ingredient = {
 export type Recipe = {
   id: number;
   title: string;
-  image: string;
+  image: string | null;
   prep_time: number;
-  ingredients: Ingredient[];
+  ingredients: Ingredient[] | string;
 };
 
 export async function fetchRecipes(): Promise<Recipe[]> {
@@ -22,6 +22,9 @@ export async function fetchRecipes(): Promise<Recipe[]> {
 
 export async function fetchRecipe(id: number): Promise<Recipe> {
   const res = await fetch(`${API_BASE}/recipes/${id}`);
-  if (!res.ok) throw new Error(`Failed to fetch recipe: ${res.status}`);
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}));
+    throw new Error(body?.error ?? `Failed to fetch recipe: ${res.status}`);
+  }
   return res.json();
 }
