@@ -21,7 +21,11 @@ func LoadRecipes(path string) error {
 }
 
 func ListRecipes(c *fiber.Ctx) error {
-	return c.JSON(recipes)
+	normalized := make([]models.NormalizedRecipe, len(recipes))
+	for i := range recipes {
+		normalized[i] = recipes[i].Normalize()
+	}
+	return c.JSON(normalized)
 }
 
 func GetRecipe(c *fiber.Ctx) error {
@@ -39,5 +43,10 @@ func GetRecipe(c *fiber.Ctx) error {
 		}
 	}
 
-	return c.JSON(found)
+	if found == nil {
+		return c.Status(fiber.StatusNotFound).JSON(fiber.Map{"error": "not found"})
+	}
+
+	normalized := found.Normalize()
+	return c.JSON(normalized)
 }
