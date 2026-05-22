@@ -8,7 +8,7 @@ import {
   type ViewStyle,
   type ImageStyle,
 } from 'react-native';
-import { recipeImageUri } from '../utils/recipe';
+import { isImageMissingInData, recipeImageUri } from '../utils/recipe';
 
 type Props = {
   image: unknown;
@@ -18,12 +18,19 @@ type Props = {
 
 export function RecipeImage({ image, containerStyle, imageStyle }: Props) {
   const uri = recipeImageUri(image);
+  const missingInData = isImageMissingInData(image);
   const [loadFailed, setLoadFailed] = useState(false);
 
   if (!uri || loadFailed) {
+    const title = missingInData ? 'No photo in recipe' : 'Image could not load';
+    const hint = missingInData
+      ? 'Not provided in recipe data'
+      : 'Link may be broken or unreachable';
+
     return (
       <View style={[styles.container, styles.placeholder, containerStyle]}>
-        <Text style={styles.placeholderText}>No image</Text>
+        <Text style={styles.placeholderTitle}>{title}</Text>
+        <Text style={styles.placeholderHint}>{hint}</Text>
       </View>
     );
   }
@@ -53,9 +60,18 @@ const styles = StyleSheet.create({
   placeholder: {
     justifyContent: 'center',
     alignItems: 'center',
+    paddingHorizontal: 12,
   },
-  placeholderText: {
+  placeholderTitle: {
+    color: '#555',
+    fontSize: 14,
+    fontWeight: '600',
+    textAlign: 'center',
+  },
+  placeholderHint: {
     color: '#888',
-    fontSize: 13,
+    fontSize: 12,
+    marginTop: 4,
+    textAlign: 'center',
   },
 });

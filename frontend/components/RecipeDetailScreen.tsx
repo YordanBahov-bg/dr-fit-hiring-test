@@ -45,8 +45,15 @@ export function RecipeDetailScreen({ recipeId, onBack }: Props) {
 
   return (
     <View style={styles.container}>
-      <TouchableOpacity onPress={onBack} style={styles.backButton}>
-        <Text style={styles.backText}>← Back</Text>
+      <TouchableOpacity
+        onPress={onBack}
+        style={styles.backButton}
+        activeOpacity={0.7}
+        accessibilityRole="button"
+        accessibilityLabel="Back to recipes"
+      >
+        <Text style={styles.backChevron}>‹</Text>
+        <Text style={styles.backLabel}>Back to recipes</Text>
       </TouchableOpacity>
 
       {loading && (
@@ -85,13 +92,29 @@ const styles = StyleSheet.create({
     paddingTop: 60,
   },
   backButton: {
-    paddingHorizontal: 20,
-    paddingBottom: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    marginHorizontal: 20,
+    marginBottom: 12,
+    paddingVertical: 10,
+    paddingHorizontal: 14,
+    borderWidth: 1,
+    borderColor: '#e0e0e0',
+    borderRadius: 10,
+    backgroundColor: '#f7f7f7',
   },
-  backText: {
-    fontSize: 16,
-    color: '#0066cc',
+  backChevron: {
+    fontSize: 22,
+    lineHeight: 22,
+    color: '#333',
+    marginRight: 6,
+    marginTop: -2,
+  },
+  backLabel: {
+    fontSize: 15,
     fontWeight: '600',
+    color: '#333',
   },
   center: {
     flex: 1,

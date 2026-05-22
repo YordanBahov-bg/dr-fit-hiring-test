@@ -1,19 +1,24 @@
 import type { Ingredient, Recipe } from '../api/recipes';
 
-export type NormalizedIngredients =
-  | { kind: 'structured'; items: Ingredient[] }
-  | { kind: 'text'; text: string };
+/** One display standard: bullet lines for every recipe. */
+export type IngredientLine = {
+  text: string;
+};
 
-export function normalizeIngredients(
-  raw: Recipe['ingredients']
-): NormalizedIngredients {
+export function getIngredientLines(raw: Recipe['ingredients']): IngredientLine[] {
   if (Array.isArray(raw)) {
-    return { kind: 'structured', items: raw };
+    return raw.map((ing) => ({
+      text: `${ing.name} — ${ing.weight} ${ing.unit}`.trim(),
+    }));
   }
   if (typeof raw === 'string' && raw.trim().length > 0) {
-    return { kind: 'text', text: raw };
+    return raw
+      .split(',')
+      .map((part) => part.trim())
+      .filter(Boolean)
+      .map((text) => ({ text }));
   }
-  return { kind: 'text', text: '' };
+  return [];
 }
 
 export function recipeImageUri(image: unknown): string | null {
@@ -25,4 +30,9 @@ export function recipeImageUri(image: unknown): string | null {
   }
   if (!/^https?:\/\//i.test(trimmed)) return null;
   return trimmed;
+}
+
+/** True when JSON has no usable image URL (not a broken link). */
+export function isImageMissingInData(image: unknown): boolean {
+  return recipeImageUri(image) == null;
 }

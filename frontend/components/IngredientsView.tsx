@@ -1,43 +1,42 @@
 import React from 'react';
-import { Text, StyleSheet } from 'react-native';
+import { Text, StyleSheet, View } from 'react-native';
 import type { Recipe } from '../api/recipes';
-import { normalizeIngredients } from '../utils/recipe';
+import { getIngredientLines } from '../utils/recipe';
 
 type Props = {
   ingredients: Recipe['ingredients'];
-  lineStyle?: object;
 };
 
-export function IngredientsView({ ingredients, lineStyle }: Props) {
-  const normalized = normalizeIngredients(ingredients);
+export function IngredientsView({ ingredients }: Props) {
+  const lines = getIngredientLines(ingredients);
 
-  if (normalized.kind === 'text') {
-    if (!normalized.text) {
-      return <Text style={[styles.line, lineStyle]}>No ingredients listed.</Text>;
-    }
-    return <Text style={[styles.line, lineStyle]}>{normalized.text}</Text>;
-  }
-
-  if (normalized.items.length === 0) {
-    return <Text style={[styles.line, lineStyle]}>No ingredients listed.</Text>;
+  if (lines.length === 0) {
+    return <Text style={styles.empty}>No ingredients listed.</Text>;
   }
 
   return (
-    <>
-      {normalized.items.map((ing, idx) => (
-        <Text key={`${ing.name}-${idx}`} style={[styles.line, lineStyle]}>
-          • {ing.name} — {ing.weight}
-          {ing.unit}
+    <View style={styles.list}>
+      {lines.map((line, idx) => (
+        <Text key={`${line.text}-${idx}`} style={styles.line}>
+          • {line.text}
         </Text>
       ))}
-    </>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  list: {
+    gap: 4,
+  },
   line: {
     fontSize: 13,
     color: '#444',
-    lineHeight: 18,
+    lineHeight: 20,
+  },
+  empty: {
+    fontSize: 13,
+    color: '#888',
+    fontStyle: 'italic',
   },
 });
