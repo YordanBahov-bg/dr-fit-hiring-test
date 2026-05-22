@@ -20,6 +20,18 @@ export function isIngredientList(
   return Array.isArray(ingredients);
 }
 
+/** Normalize API ingredients (array or comma-separated string) into display lines. */
+export function getIngredientLines(ingredients: Recipe['ingredients']): string[] {
+  if (isIngredientList(ingredients)) {
+    return ingredients
+      .filter((ing) => ing.name?.trim())
+      .map((ing) => `${ing.name} — ${ing.weight} ${ing.unit}`);
+  }
+  const text = typeof ingredients === 'string' ? ingredients.trim() : '';
+  if (!text) return [];
+  return text.split(',').map((part) => part.trim()).filter(Boolean);
+}
+
 export async function fetchRecipes(): Promise<Recipe[]> {
   const res = await fetch(`${API_BASE}/recipes`);
   if (!res.ok) throw new Error(`Failed to fetch recipes: ${res.status}`);

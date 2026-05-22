@@ -2,13 +2,13 @@ import React, { useEffect, useState } from 'react';
 import {
   View,
   Text,
-  Image,
   FlatList,
   StyleSheet,
   TouchableOpacity,
   ActivityIndicator,
 } from 'react-native';
-import { fetchRecipes, isIngredientList, Recipe } from '../api/recipes';
+import { fetchRecipes, getIngredientLines, Recipe } from '../api/recipes';
+import { RecipeBadge } from './RecipeBadge';
 
 export function RecipeListModal() {
   const [recipes, setRecipes] = useState<Recipe[]>([]);
@@ -43,31 +43,31 @@ export function RecipeListModal() {
     );
   }
 
-  const renderRecipe = ({ item: recipe }: { item: Recipe }) => (
-    <TouchableOpacity style={styles.card} activeOpacity={0.7}>
-      {recipe.image ? (
-        <Image source={{ uri: recipe.image }} style={styles.image} />
-      ) : (
-        <View style={[styles.image, styles.imagePlaceholder]} />
-      )}
-      <View style={styles.cardBody}>
-        <Text style={styles.title}>{recipe.title}</Text>
-        <Text style={styles.prepTime}>Prep: {recipe.prep_time} min</Text>
-        <View style={styles.ingredientsBlock}>
-          <Text style={styles.ingredientsHeader}>Ingredients:</Text>
-          {isIngredientList(recipe.ingredients) ? (
-            recipe.ingredients.map((ing, idx) => (
-              <Text key={idx} style={styles.ingredientLine}>
-                • {ing.name} — {ing.weight} {ing.unit}
-              </Text>
-            ))
-          ) : (
-            <Text style={styles.ingredientLine}>{recipe.ingredients}</Text>
-          )}
+  const renderRecipe = ({ item: recipe }: { item: Recipe }) => {
+    const ingredientLines = getIngredientLines(recipe.ingredients);
+
+    return (
+      <TouchableOpacity style={styles.card} activeOpacity={0.7}>
+        <RecipeBadge imageUrl={recipe.image} variant="banner" />
+        <View style={styles.cardBody}>
+          <Text style={styles.title}>{recipe.title}</Text>
+          <Text style={styles.prepTime}>Prep: {recipe.prep_time} min</Text>
+          <View style={styles.ingredientsBlock}>
+            <Text style={styles.ingredientsHeader}>Ingredients:</Text>
+            {ingredientLines.length > 0 ? (
+              ingredientLines.map((line, idx) => (
+                <Text key={idx} style={styles.ingredientLine}>
+                  • {line}
+                </Text>
+              ))
+            ) : (
+              <Text style={styles.ingredientEmpty}>No ingredients listed</Text>
+            )}
+          </View>
         </View>
-      </View>
-    </TouchableOpacity>
-  );
+      </TouchableOpacity>
+    );
+  };
 
   return (
     <View style={styles.container}>
@@ -111,9 +111,6 @@ const styles = StyleSheet.create({
   listContent: {
     paddingBottom: 24,
   },
-  imagePlaceholder: {
-    backgroundColor: '#e8e8e8',
-  },
   card: {
     marginHorizontal: 16,
     marginVertical: 8,
@@ -127,11 +124,6 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.05,
     shadowRadius: 3,
     elevation: 1,
-  },
-  image: {
-    width: '100%',
-    height: 160,
-    backgroundColor: '#f0f0f0',
   },
   cardBody: {
     padding: 14,
@@ -159,5 +151,10 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: '#444',
     lineHeight: 18,
+  },
+  ingredientEmpty: {
+    fontSize: 13,
+    color: '#888',
+    fontStyle: 'italic',
   },
 });
