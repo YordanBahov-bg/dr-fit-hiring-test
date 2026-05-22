@@ -81,6 +81,21 @@ fix(frontend): uniform recipe card height in list view
 
 ---
 
-## PR
+## Push & PR (SladkieSestry)
 
-Copy the English description from **`PR_DESCRIPTION.md`** when opening the pull request to the upstream Dr.Fit repository.
+1. **Fork once** (browser, account SladkieSestry):  
+   https://github.com/YordanBahov-bg/dr-fit-hiring-test → **Fork**  
+   → creates `https://github.com/SladkieSestry/dr-fit-hiring-test`
+
+2. **Push** (PowerShell):
+   ```powershell
+   cd "c:\work ambar and other\dr.FIT"
+   .\scripts\push-and-open-pr.ps1
+   ```
+
+3. **Open PR** (after push):  
+   https://github.com/YordanBahov-bg/dr-fit-hiring-test/compare/main...SladkieSestry:hiring-test-fixes?expand=1  
+
+4. Paste body from **`PR_DESCRIPTION.md`**.
+
+`origin` is already set to `SladkieSestry/dr-fit-hiring-test` (not YordanBahov-bg).
