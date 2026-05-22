@@ -1,19 +1,26 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   View,
   Text,
-  Image,
-  ScrollView,
+  FlatList,
   StyleSheet,
   TouchableOpacity,
   ActivityIndicator,
+  TextInput,
 } from 'react-native';
 import { fetchRecipes, Recipe } from '../api/recipes';
+import { IngredientsView } from './IngredientsView';
+import { RecipeImage } from './RecipeImage';
 
-export function RecipeListModal() {
+type Props = {
+  onSelectRecipe: (id: number) => void;
+};
+
+export function RecipeListModal({ onSelectRecipe }: Props) {
   const [recipes, setRecipes] = useState<Recipe[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [searchQuery, setSearchQuery] = useState('');
 
   useEffect(() => {
     fetchRecipes()
@@ -26,6 +33,12 @@ export function RecipeListModal() {
         setLoading(false);
       });
   }, []);
+
+  const filteredRecipes = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return recipes;
+    return recipes.filter((r) => r.title.toLowerCase().includes(q));
+  }, [recipes, searchQuery]);
 
   if (loading) {
     return (
@@ -46,26 +59,59 @@ export function RecipeListModal() {
   return (
     <View style={styles.container}>
       <Text style={styles.header}>Recipes</Text>
-      <ScrollView style={styles.scroll}>
-        {recipes.map((recipe) => (
-          <TouchableOpacity key={recipe.id} style={styles.card} activeOpacity={0.7}>
-            <Image source={{ uri: recipe.image }} style={styles.image} />
-            <View style={styles.cardBody}>
-              <Text style={styles.title}>{recipe.title}</Text>
-              <Text style={styles.prepTime}>Prep: {recipe.prep_time} min</Text>
-              <View style={styles.ingredientsBlock}>
-                <Text style={styles.ingredientsHeader}>Ingredients:</Text>
-                {recipe.ingredients.map((ing, idx) => (
-                  <Text key={idx} style={styles.ingredientLine}>
-                    • {ing.name} — {ing.weight}{ing.unit}
-                  </Text>
-                ))}
-              </View>
-            </View>
-          </TouchableOpacity>
-        ))}
-      </ScrollView>
+      <TextInput
+        style={styles.searchInput}
+        placeholder="Search by name..."
+        placeholderTextColor="#999"
+        value={searchQuery}
+        onChangeText={setSearchQuery}
+        autoCapitalize="none"
+        autoCorrect={false}
+      />
+      <FlatList
+        data={filteredRecipes}
+        keyExtractor={(item) => String(item.id)}
+        contentContainerStyle={
+          filteredRecipes.length === 0 ? styles.emptyList : undefined
+        }
+        ListEmptyComponent={
+          <Text style={styles.emptyText}>
+            {searchQuery.trim()
+              ? `No recipes match "${searchQuery.trim()}".`
+              : 'No recipes available.'}
+          </Text>
+        }
+        renderItem={({ item }) => (
+          <RecipeCard recipe={item} onPress={() => onSelectRecipe(item.id)} />
+        )}
+      />
     </View>
+  );
+}
+
+function RecipeCard({
+  recipe,
+  onPress,
+}: {
+  recipe: Recipe;
+  onPress: () => void;
+}) {
+  return (
+    <TouchableOpacity style={styles.card} activeOpacity={0.7} onPress={onPress}>
+      <RecipeImage
+        image={recipe.image}
+        containerStyle={styles.imageContainer}
+        imageStyle={styles.image}
+      />
+      <View style={styles.cardBody}>
+        <Text style={styles.title}>{recipe.title}</Text>
+        <Text style={styles.prepTime}>Prep: {recipe.prep_time} min</Text>
+        <View style={styles.ingredientsBlock}>
+          <Text style={styles.ingredientsHeader}>Ingredients:</Text>
+          <IngredientsView ingredients={recipe.ingredients} />
+        </View>
+      </View>
+    </TouchableOpacity>
   );
 }
 
@@ -89,10 +135,28 @@ const styles = StyleSheet.create({
     fontSize: 24,
     fontWeight: '700',
     paddingHorizontal: 20,
-    paddingBottom: 12,
+    paddingBottom: 8,
   },
-  scroll: {
-    flex: 1,
+  searchInput: {
+    marginHorizontal: 16,
+    marginBottom: 12,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderWidth: 1,
+    borderColor: '#ddd',
+    borderRadius: 10,
+    fontSize: 16,
+    backgroundColor: '#fafafa',
+  },
+  emptyList: {
+    flexGrow: 1,
+    justifyContent: 'center',
+    padding: 24,
+  },
+  emptyText: {
+    textAlign: 'center',
+    color: '#666',
+    fontSize: 15,
   },
   card: {
     marginHorizontal: 16,
@@ -108,10 +172,11 @@ const styles = StyleSheet.create({
     shadowRadius: 3,
     elevation: 1,
   },
-  image: {
-    width: '100%',
+  imageContainer: {
     height: 160,
-    backgroundColor: '#f0f0f0',
+  },
+  image: {
+    height: 160,
   },
   cardBody: {
     padding: 14,
@@ -134,10 +199,5 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     marginBottom: 4,
     color: '#333',
-  },
-  ingredientLine: {
-    fontSize: 13,
-    color: '#444',
-    lineHeight: 18,
   },
 });
