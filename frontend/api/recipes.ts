@@ -38,8 +38,18 @@ export async function fetchRecipes(): Promise<Recipe[]> {
   return res.json();
 }
 
+export class RecipeNotFoundError extends Error {
+  constructor(readonly id: number) {
+    super(`Recipe ${id} not found`);
+    this.name = 'RecipeNotFoundError';
+  }
+}
+
 export async function fetchRecipe(id: number): Promise<Recipe> {
   const res = await fetch(`${API_BASE}/recipes/${id}`);
+  if (res.status === 404) {
+    throw new RecipeNotFoundError(id);
+  }
   if (!res.ok) throw new Error(`Failed to fetch recipe: ${res.status}`);
   return res.json();
 }
