@@ -8,10 +8,15 @@ import {
   TouchableOpacity,
   ActivityIndicator,
 } from 'react-native';
-import { fetchRecipes, getIngredientLines, Recipe } from '../api/recipes';
+import { fetchRecipes, Recipe } from '../api/recipes';
 import { RecipeBadge } from './RecipeBadge';
+import { RecipeIngredients } from './RecipeIngredients';
 
-export function RecipeListModal() {
+type Props = {
+  onSelectRecipe: (id: number) => void;
+};
+
+export function RecipeListModal({ onSelectRecipe }: Props) {
   const [recipes, setRecipes] = useState<Recipe[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [loading, setLoading] = useState(true);
@@ -51,31 +56,24 @@ export function RecipeListModal() {
     );
   }
 
-  const renderRecipe = ({ item: recipe }: { item: Recipe }) => {
-    const ingredientLines = getIngredientLines(recipe.ingredients);
-
-    return (
-      <TouchableOpacity style={styles.card} activeOpacity={0.7}>
-        <RecipeBadge imageUrl={recipe.image} variant="banner" />
-        <View style={styles.cardBody}>
-          <Text style={styles.title}>{recipe.title}</Text>
-          <Text style={styles.prepTime}>Prep: {recipe.prep_time} min</Text>
-          <View style={styles.ingredientsBlock}>
-            <Text style={styles.ingredientsHeader}>Ingredients:</Text>
-            {ingredientLines.length > 0 ? (
-              ingredientLines.map((line, idx) => (
-                <Text key={idx} style={styles.ingredientLine}>
-                  • {line}
-                </Text>
-              ))
-            ) : (
-              <Text style={styles.ingredientEmpty}>No ingredients listed</Text>
-            )}
-          </View>
-        </View>
-      </TouchableOpacity>
-    );
-  };
+  const renderRecipe = ({ item: recipe }: { item: Recipe }) => (
+    <TouchableOpacity
+      style={styles.card}
+      activeOpacity={0.7}
+      onPress={() => onSelectRecipe(recipe.id)}
+    >
+      <RecipeBadge imageUrl={recipe.image} variant="banner" />
+      <View style={styles.cardBody}>
+        <Text style={styles.title}>{recipe.title}</Text>
+        <Text style={styles.prepTime}>Prep: {recipe.prep_time} min</Text>
+        <RecipeIngredients
+          ingredients={recipe.ingredients}
+          headerStyle={styles.ingredientsHeader}
+          lineStyle={styles.ingredientLine}
+        />
+      </View>
+    </TouchableOpacity>
+  );
 
   return (
     <View style={styles.container}>
@@ -182,9 +180,6 @@ const styles = StyleSheet.create({
     color: '#666',
     marginBottom: 10,
   },
-  ingredientsBlock: {
-    marginTop: 4,
-  },
   ingredientsHeader: {
     fontSize: 13,
     fontWeight: '600',
@@ -195,10 +190,5 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: '#444',
     lineHeight: 18,
-  },
-  ingredientEmpty: {
-    fontSize: 13,
-    color: '#888',
-    fontStyle: 'italic',
   },
 });
