@@ -3,12 +3,12 @@ import {
   View,
   Text,
   Image,
-  ScrollView,
+  FlatList,
   StyleSheet,
   TouchableOpacity,
   ActivityIndicator,
 } from 'react-native';
-import { fetchRecipes, Recipe } from '../api/recipes';
+import { fetchRecipes, isIngredientList, Recipe } from '../api/recipes';
 
 export function RecipeListModal() {
   const [recipes, setRecipes] = useState<Recipe[]>([]);
@@ -43,28 +43,42 @@ export function RecipeListModal() {
     );
   }
 
+  const renderRecipe = ({ item: recipe }: { item: Recipe }) => (
+    <TouchableOpacity style={styles.card} activeOpacity={0.7}>
+      {recipe.image ? (
+        <Image source={{ uri: recipe.image }} style={styles.image} />
+      ) : (
+        <View style={[styles.image, styles.imagePlaceholder]} />
+      )}
+      <View style={styles.cardBody}>
+        <Text style={styles.title}>{recipe.title}</Text>
+        <Text style={styles.prepTime}>Prep: {recipe.prep_time} min</Text>
+        <View style={styles.ingredientsBlock}>
+          <Text style={styles.ingredientsHeader}>Ingredients:</Text>
+          {isIngredientList(recipe.ingredients) ? (
+            recipe.ingredients.map((ing, idx) => (
+              <Text key={idx} style={styles.ingredientLine}>
+                • {ing.name} — {ing.weight} {ing.unit}
+              </Text>
+            ))
+          ) : (
+            <Text style={styles.ingredientLine}>{recipe.ingredients}</Text>
+          )}
+        </View>
+      </View>
+    </TouchableOpacity>
+  );
+
   return (
     <View style={styles.container}>
       <Text style={styles.header}>Recipes</Text>
-      <ScrollView style={styles.scroll}>
-        {recipes.map((recipe) => (
-          <TouchableOpacity key={recipe.id} style={styles.card} activeOpacity={0.7}>
-            <Image source={{ uri: recipe.image }} style={styles.image} />
-            <View style={styles.cardBody}>
-              <Text style={styles.title}>{recipe.title}</Text>
-              <Text style={styles.prepTime}>Prep: {recipe.prep_time} min</Text>
-              <View style={styles.ingredientsBlock}>
-                <Text style={styles.ingredientsHeader}>Ingredients:</Text>
-                {recipe.ingredients.map((ing, idx) => (
-                  <Text key={idx} style={styles.ingredientLine}>
-                    • {ing.name} — {ing.weight}{ing.unit}
-                  </Text>
-                ))}
-              </View>
-            </View>
-          </TouchableOpacity>
-        ))}
-      </ScrollView>
+      <FlatList
+        data={recipes}
+        keyExtractor={(recipe) => String(recipe.id)}
+        renderItem={renderRecipe}
+        contentContainerStyle={styles.listContent}
+        style={styles.scroll}
+      />
     </View>
   );
 }
@@ -93,6 +107,12 @@ const styles = StyleSheet.create({
   },
   scroll: {
     flex: 1,
+  },
+  listContent: {
+    paddingBottom: 24,
+  },
+  imagePlaceholder: {
+    backgroundColor: '#e8e8e8',
   },
   card: {
     marginHorizontal: 16,

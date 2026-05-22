@@ -9,10 +9,16 @@ export type Ingredient = {
 export type Recipe = {
   id: number;
   title: string;
-  image: string;
+  image: string | null;
   prep_time: number;
-  ingredients: Ingredient[];
+  ingredients: Ingredient[] | string;
 };
+
+export function isIngredientList(
+  ingredients: Recipe['ingredients']
+): ingredients is Ingredient[] {
+  return Array.isArray(ingredients);
+}
 
 export async function fetchRecipes(): Promise<Recipe[]> {
   const res = await fetch(`${API_BASE}/recipes`);
