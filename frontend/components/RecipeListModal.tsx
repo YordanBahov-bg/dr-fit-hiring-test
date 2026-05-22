@@ -1,9 +1,10 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   View,
   Text,
   FlatList,
   StyleSheet,
+  TextInput,
   TouchableOpacity,
   ActivityIndicator,
 } from 'react-native';
@@ -12,8 +13,15 @@ import { RecipeBadge } from './RecipeBadge';
 
 export function RecipeListModal() {
   const [recipes, setRecipes] = useState<Recipe[]>([]);
+  const [searchQuery, setSearchQuery] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  const filteredRecipes = useMemo(() => {
+    const query = searchQuery.trim().toLowerCase();
+    if (!query) return recipes;
+    return recipes.filter((recipe) => recipe.title.toLowerCase().includes(query));
+  }, [recipes, searchQuery]);
 
   useEffect(() => {
     fetchRecipes()
@@ -72,12 +80,30 @@ export function RecipeListModal() {
   return (
     <View style={styles.container}>
       <Text style={styles.header}>Recipes</Text>
+      <TextInput
+        style={styles.searchInput}
+        placeholder="Search by name..."
+        placeholderTextColor="#999"
+        value={searchQuery}
+        onChangeText={setSearchQuery}
+        autoCapitalize="none"
+        autoCorrect={false}
+        clearButtonMode="while-editing"
+      />
       <FlatList
-        data={recipes}
+        data={filteredRecipes}
         keyExtractor={(recipe) => String(recipe.id)}
         renderItem={renderRecipe}
         contentContainerStyle={styles.listContent}
         style={styles.scroll}
+        keyboardShouldPersistTaps="handled"
+        ListEmptyComponent={
+          <Text style={styles.emptyText}>
+            {searchQuery.trim()
+              ? `No recipes match "${searchQuery.trim()}"`
+              : 'No recipes found'}
+          </Text>
+        }
       />
     </View>
   );
@@ -103,7 +129,25 @@ const styles = StyleSheet.create({
     fontSize: 24,
     fontWeight: '700',
     paddingHorizontal: 20,
-    paddingBottom: 12,
+    paddingBottom: 8,
+  },
+  searchInput: {
+    marginHorizontal: 16,
+    marginBottom: 12,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    fontSize: 16,
+    backgroundColor: '#f5f5f5',
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: '#e0e0e0',
+  },
+  emptyText: {
+    textAlign: 'center',
+    color: '#666',
+    fontSize: 15,
+    marginTop: 32,
+    paddingHorizontal: 20,
   },
   scroll: {
     flex: 1,
