@@ -104,11 +104,13 @@ function RecipeCard({
         imageStyle={styles.image}
       />
       <View style={styles.cardBody}>
-        <Text style={styles.title}>{recipe.title}</Text>
+        <Text style={styles.title} numberOfLines={2} ellipsizeMode="tail">
+          {recipe.title}
+        </Text>
         <Text style={styles.prepTime}>Prep: {recipe.prep_time} min</Text>
         <View style={styles.ingredientsBlock}>
-          <Text style={styles.ingredientsHeader}>Ingredients:</Text>
-          <IngredientsView ingredients={recipe.ingredients} />
+          <Text style={styles.ingredientsHeader}>Ingredients</Text>
+          <IngredientsView ingredients={recipe.ingredients} maxItems={2} />
         </View>
       </View>
     </TouchableOpacity>
@@ -193,6 +195,7 @@ const styles = StyleSheet.create({
   },
   ingredientsBlock: {
     marginTop: 4,
+    minHeight: 72,
   },
   ingredientsHeader: {
     fontSize: 13,
