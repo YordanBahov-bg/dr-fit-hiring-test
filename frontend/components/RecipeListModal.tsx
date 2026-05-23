@@ -7,11 +7,13 @@ import {
   StyleSheet,
   TouchableOpacity,
   ActivityIndicator,
+  TextInput,
 } from 'react-native';
 import { fetchRecipes, Recipe } from '../api/recipes';
 
 export function RecipeListModal() {
   const [recipes, setRecipes] = useState<Recipe[]>([]);
+  const [searchQuery, setSearchQuery] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -63,6 +65,15 @@ export function RecipeListModal() {
     );
   };
 
+  const normalizedSearchQuery = searchQuery.toLowerCase();
+  const filteredRecipes = recipes.filter((recipe) => {
+    if (!recipe.title) {
+      return false;
+    }
+
+    return recipe.title.toLowerCase().includes(normalizedSearchQuery);
+  });
+
   if (loading) {
     return (
       <View style={styles.center}>
@@ -82,8 +93,15 @@ export function RecipeListModal() {
   return (
     <View style={styles.container}>
       <Text style={styles.header}>Recipes</Text>
+      <TextInput
+        style={styles.searchInput}
+        value={searchQuery}
+        onChangeText={setSearchQuery}
+        placeholder="Search recipes"
+        placeholderTextColor="#999"
+      />
       <ScrollView style={styles.scroll}>
-        {recipes.map(renderItem)}
+        {filteredRecipes.map(renderItem)}
       </ScrollView>
     </View>
   );
@@ -110,6 +128,18 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     paddingHorizontal: 20,
     paddingBottom: 12,
+  },
+  searchInput: {
+    marginHorizontal: 16,
+    marginBottom: 8,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderWidth: 1,
+    borderColor: '#ddd',
+    borderRadius: 10,
+    fontSize: 16,
+    color: '#111',
+    backgroundColor: '#fafafa',
   },
   scroll: {
     flex: 1,
