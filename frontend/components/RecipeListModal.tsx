@@ -38,7 +38,7 @@ export function RecipeListModal() {
       return null;
     }
 
-    const ingredients = Array.isArray(item.ingredients) ? item.ingredients : [];
+    const ingredients = Array.isArray(item.ingredients) ? item.ingredients : null;
 
     return (
       <TouchableOpacity key={item.id} style={styles.card} activeOpacity={0.7}>
@@ -48,11 +48,15 @@ export function RecipeListModal() {
           <Text style={styles.prepTime}>Prep: {item.prep_time} min</Text>
           <View style={styles.ingredientsBlock}>
             <Text style={styles.ingredientsHeader}>Ingredients:</Text>
-            {ingredients.map((ing, idx) => (
-              <Text key={idx} style={styles.ingredientLine}>
-                • {ing.name} — {ing.weight}{ing.unit}
-              </Text>
-            ))}
+            {ingredients && ingredients.length > 0 ? (
+              ingredients.map((ing, idx) => (
+                <Text key={idx} style={styles.ingredientLine}>
+                  • {ing.name} — {ing.weight}{ing.unit}
+                </Text>
+              ))
+            ) : (
+              <Text style={styles.ingredientLine}>No ingredients available</Text>
+            )}
           </View>
         </View>
       </TouchableOpacity>
