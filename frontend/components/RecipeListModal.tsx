@@ -27,6 +27,38 @@ export function RecipeListModal() {
       });
   }, []);
 
+  const renderItem = (item: Recipe | null | undefined): React.ReactNode => {
+    if (!item) {
+      return null;
+    }
+
+    const itemName = item.title;
+
+    if (!itemName) {
+      return null;
+    }
+
+    const ingredients = Array.isArray(item.ingredients) ? item.ingredients : [];
+
+    return (
+      <TouchableOpacity key={item.id} style={styles.card} activeOpacity={0.7}>
+        <Image source={{ uri: item.image }} style={styles.image} />
+        <View style={styles.cardBody}>
+          <Text style={styles.title}>{itemName}</Text>
+          <Text style={styles.prepTime}>Prep: {item.prep_time} min</Text>
+          <View style={styles.ingredientsBlock}>
+            <Text style={styles.ingredientsHeader}>Ingredients:</Text>
+            {ingredients.map((ing, idx) => (
+              <Text key={idx} style={styles.ingredientLine}>
+                • {ing.name} — {ing.weight}{ing.unit}
+              </Text>
+            ))}
+          </View>
+        </View>
+      </TouchableOpacity>
+    );
+  };
+
   if (loading) {
     return (
       <View style={styles.center}>
@@ -47,23 +79,7 @@ export function RecipeListModal() {
     <View style={styles.container}>
       <Text style={styles.header}>Recipes</Text>
       <ScrollView style={styles.scroll}>
-        {recipes.map((recipe) => (
-          <TouchableOpacity key={recipe.id} style={styles.card} activeOpacity={0.7}>
-            <Image source={{ uri: recipe.image }} style={styles.image} />
-            <View style={styles.cardBody}>
-              <Text style={styles.title}>{recipe.title}</Text>
-              <Text style={styles.prepTime}>Prep: {recipe.prep_time} min</Text>
-              <View style={styles.ingredientsBlock}>
-                <Text style={styles.ingredientsHeader}>Ingredients:</Text>
-                {recipe.ingredients.map((ing, idx) => (
-                  <Text key={idx} style={styles.ingredientLine}>
-                    • {ing.name} — {ing.weight}{ing.unit}
-                  </Text>
-                ))}
-              </View>
-            </View>
-          </TouchableOpacity>
-        ))}
+        {recipes.map(renderItem)}
       </ScrollView>
     </View>
   );
