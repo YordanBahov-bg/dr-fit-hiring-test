@@ -49,7 +49,13 @@ export function RecipeListModal() {
       <ScrollView style={styles.scroll}>
         {recipes.map((recipe) => (
           <TouchableOpacity key={recipe.id} style={styles.card} activeOpacity={0.7}>
-            <Image source={{ uri: recipe.image }} style={styles.image} />
+            {recipe.image ? (
+              <Image source={{ uri: recipe.image }} style={styles.image} />
+            ) : (
+              <View style={styles.imagePlaceholder}>
+                <Text style={styles.imagePlaceholderText}>No Image Available</Text>
+              </View>
+            )}
             <View style={styles.cardBody}>
               <Text style={styles.title}>{recipe.title}</Text>
               <Text style={styles.prepTime}>Prep: {recipe.prep_time} min</Text>
@@ -57,7 +63,7 @@ export function RecipeListModal() {
                 <Text style={styles.ingredientsHeader}>Ingredients:</Text>
                 {recipe.ingredients.map((ing, idx) => (
                   <Text key={idx} style={styles.ingredientLine}>
-                    • {ing.name} — {ing.weight}{ing.unit}
+                    • {ing.name}{ing.weight > 0 ? ` — ${ing.weight}${ing.unit}` : ''}
                   </Text>
                 ))}
               </View>
@@ -112,6 +118,20 @@ const styles = StyleSheet.create({
     width: '100%',
     height: 160,
     backgroundColor: '#f0f0f0',
+  },
+  imagePlaceholder: {
+    width: '100%',
+    height: 160,
+    backgroundColor: '#f7f7f7',
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderBottomWidth: 1,
+    borderBottomColor: '#eee',
+  },
+  imagePlaceholderText: {
+    color: '#888',
+    fontSize: 14,
+    fontWeight: '500',
   },
   cardBody: {
     padding: 14,
