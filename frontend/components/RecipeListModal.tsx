@@ -8,12 +8,14 @@ import {
   TouchableOpacity,
   ActivityIndicator,
   TextInput,
+  Modal,
 } from 'react-native';
 import { fetchRecipes, Recipe } from '../api/recipes';
 
 export function RecipeListModal() {
   const [recipes, setRecipes] = useState<Recipe[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
+  const [selectedRecipe, setSelectedRecipe] = useState<Recipe | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -43,7 +45,12 @@ export function RecipeListModal() {
     const ingredients = Array.isArray(item.ingredients) ? item.ingredients : null;
 
     return (
-      <TouchableOpacity key={item.id} style={styles.card} activeOpacity={0.7}>
+      <TouchableOpacity
+        key={item.id}
+        style={styles.card}
+        activeOpacity={0.7}
+        onPress={() => setSelectedRecipe(item)}
+      >
         <Image source={{ uri: item.image }} style={styles.image} />
         <View style={styles.cardBody}>
           <Text style={styles.title}>{itemName}</Text>
@@ -103,6 +110,38 @@ export function RecipeListModal() {
       <ScrollView style={styles.scroll}>
         {filteredRecipes.map(renderItem)}
       </ScrollView>
+      <Modal visible={selectedRecipe !== null} animationType="slide" transparent={true}>
+        <View style={styles.modalOverlay}>
+          {selectedRecipe && (
+            <View style={styles.modalCard}>
+              <ScrollView>
+                <Text style={styles.detailTitle}>{selectedRecipe.title}</Text>
+                <Image source={{ uri: selectedRecipe.image }} style={styles.detailImage} />
+                <Text style={styles.detailPrepTime}>Prep: {selectedRecipe.prep_time} min</Text>
+                <View style={styles.ingredientsBlock}>
+                  <Text style={styles.ingredientsHeader}>Ingredients:</Text>
+                  {Array.isArray(selectedRecipe.ingredients) && selectedRecipe.ingredients.length > 0 ? (
+                    selectedRecipe.ingredients.map((ing, idx) => (
+                      <Text key={idx} style={styles.ingredientLine}>
+                        • {ing.name} — {ing.weight}{ing.unit}
+                      </Text>
+                    ))
+                  ) : (
+                    <Text style={styles.ingredientLine}>No ingredients available</Text>
+                  )}
+                </View>
+                <TouchableOpacity
+                  style={styles.closeButton}
+                  activeOpacity={0.7}
+                  onPress={() => setSelectedRecipe(null)}
+                >
+                  <Text style={styles.closeButtonText}>Close</Text>
+                </TouchableOpacity>
+              </ScrollView>
+            </View>
+          )}
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -163,6 +202,22 @@ const styles = StyleSheet.create({
     height: 160,
     backgroundColor: '#f0f0f0',
   },
+  detailImage: {
+    width: '100%',
+    height: 220,
+    borderRadius: 14,
+    backgroundColor: '#f0f0f0',
+  },
+  detailTitle: {
+    fontSize: 24,
+    fontWeight: '700',
+    marginBottom: 12,
+  },
+  detailPrepTime: {
+    fontSize: 15,
+    color: '#666',
+    marginBottom: 14,
+  },
   cardBody: {
     padding: 14,
   },
@@ -189,5 +244,29 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: '#444',
     lineHeight: 18,
+  },
+  modalOverlay: {
+    flex: 1,
+    justifyContent: 'center',
+    padding: 20,
+    backgroundColor: 'rgba(0, 0, 0, 0.55)',
+  },
+  modalCard: {
+    maxHeight: '85%',
+    padding: 20,
+    borderRadius: 20,
+    backgroundColor: '#fff',
+  },
+  closeButton: {
+    marginTop: 18,
+    paddingVertical: 12,
+    borderRadius: 12,
+    alignItems: 'center',
+    backgroundColor: '#111',
+  },
+  closeButtonText: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#fff',
   },
 });
