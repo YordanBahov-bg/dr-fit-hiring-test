@@ -49,7 +49,13 @@ export function RecipeListModal() {
       <ScrollView style={styles.scroll}>
         {recipes.map((recipe) => (
           <TouchableOpacity key={recipe.id} style={styles.card} activeOpacity={0.7}>
-            <Image source={{ uri: recipe.image }} style={styles.image} />
+            {recipe.image ? (
+              <Image source={{ uri: recipe.image }} style={styles.image} />
+            ) : (
+              <View style={[styles.image, styles.imagePlaceholder]}>
+                <Text style={styles.imagePlaceholderText}>No image</Text>
+              </View>
+            )}
             <View style={styles.cardBody}>
               <Text style={styles.title}>{recipe.title}</Text>
               <Text style={styles.prepTime}>Prep: {recipe.prep_time} min</Text>
@@ -113,6 +119,14 @@ const styles = StyleSheet.create({
     width: '100%',
     height: 160,
     backgroundColor: '#f0f0f0',
+  },
+  imagePlaceholder: {
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  imagePlaceholderText: {
+    color: '#999',
+    fontSize: 13,
   },
   cardBody: {
     padding: 14,
