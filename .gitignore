@@ -23,3 +23,11 @@ Thumbs.db
 # Env
 .env
 .env.local
+
+# Local-only / session artifacts (not part of the submission)
+.claude/
+.debug-shots/
+
+# pnpm workaround is local-only; this repo standardizes on npm (see docs/ARCHITECTURE_AND_IMPROVEMENTS.md §5.1)
+frontend/.npmrc
+frontend/pnpm-lock.yaml
