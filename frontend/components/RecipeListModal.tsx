@@ -57,7 +57,8 @@ export function RecipeListModal() {
                 <Text style={styles.ingredientsHeader}>Ingredients:</Text>
                 {recipe.ingredients.map((ing, idx) => (
                   <Text key={idx} style={styles.ingredientLine}>
-                    • {ing.name} — {ing.weight}{ing.unit}
+                    • {ing.name}
+                    {ing.weight > 0 ? ` — ${ing.weight}${ing.unit}` : ''}
                   </Text>
                 ))}
               </View>
