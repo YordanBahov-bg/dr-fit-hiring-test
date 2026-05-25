@@ -1,7 +1,14 @@
 # Submission — Dr.Fit Hiring Test
 
 **Branch:** `fix/recipe-issues-and-search` · **PR:** #17 (draft) → upstream `main`
-**Recording:** _‹add full-session recording link here›_
+**Recording:** ⚠️ **Lost — please read.** My Loom for Mac crashed silently partway
+through and all of the recordings were gone by the time I noticed; I have no usable
+full-session capture to share. I know the recording is a core requirement and I'm not
+trying to skip it — it genuinely failed on me. In its place, the evidence of *how* I
+worked is: a commit history split one-per-issue with detailed messages, this summary and
+the `docs/` proposals documenting my investigation and decisions, and the verification
+notes below. **I'm glad to do a live screen-share walkthrough, or re-record the
+investigate→fix→verify flow against this branch, whenever suits you.**
 
 All three reported issues are fixed and the requested feature is built. Each bug was
 **reproduced before fixing and verified after** (Go tests + iOS simulator). One commit per
@@ -57,4 +64,7 @@ Deeper analysis I produced while working — all under [`docs/`](docs/):
 - [`docs/production/`](docs/production/) — production-readiness baseline + **three deployment architectures** (serverless/BaaS, self-managed Docker+Postgres+LB, cloud-native regional on AWS), each with diagrams, CI/CD, scaling, security, observability, and order-of-magnitude cost.
 - [`docs/frontend/DESIGN_SYSTEM.md`](docs/frontend/DESIGN_SYSTEM.md) — a tokens + semantic-components design system (engine decision: **Shopify Restyle**, chosen to avoid the build fragility above), with an incremental migration path.
 
-> AI tooling (Claude Code) was used throughout, as encouraged — the recording shows what I prompted, where it went wrong (the dependency saga), and how I steered it.
+> AI tooling (Claude Code) was used throughout, as encouraged. Because the recording was
+> lost (see top), the commit history + this summary + `docs/` are the record of how I
+> investigated, where things went wrong (the dependency saga), and how I steered the work —
+> and I'm happy to demonstrate any of it live.
