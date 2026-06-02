@@ -5,15 +5,28 @@ import {
   Image,
   ScrollView,
   StyleSheet,
+  TextInput,
   TouchableOpacity,
   ActivityIndicator,
 } from 'react-native';
 import { fetchRecipes, Recipe } from '../api/recipes';
 
+// Matches when any word in the title starts with the query (case-insensitive).
+// e.g. "p" matches "Thai Peanut Noodles" and "Quinoa Stuffed Peppers".
+function titleMatchesQuery(title: string, query: string): boolean {
+  const q = query.trim().toLowerCase();
+  if (!q) return true;
+  return title
+    .toLowerCase()
+    .split(/\s+/)
+    .some((word) => word.startsWith(q));
+}
+
 export function RecipeListModal() {
   const [recipes, setRecipes] = useState<Recipe[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [query, setQuery] = useState('');
 
   useEffect(() => {
     fetchRecipes()
@@ -43,11 +56,28 @@ export function RecipeListModal() {
     );
   }
 
+  const filtered = recipes.filter((recipe) =>
+    titleMatchesQuery(recipe.title, query)
+  );
+
   return (
     <View style={styles.container}>
       <Text style={styles.header}>Recipes</Text>
-      <ScrollView style={styles.scroll}>
-        {recipes.map((recipe) => (
+      <TextInput
+        style={styles.search}
+        placeholder="Search recipes…"
+        placeholderTextColor="#999"
+        value={query}
+        onChangeText={setQuery}
+        autoCapitalize="none"
+        autoCorrect={false}
+        clearButtonMode="while-editing"
+      />
+      <ScrollView style={styles.scroll} keyboardShouldPersistTaps="handled">
+        {filtered.length === 0 ? (
+          <Text style={styles.emptyText}>No recipes match “{query.trim()}”</Text>
+        ) : (
+          filtered.map((recipe) => (
           <TouchableOpacity key={recipe.id} style={styles.card} activeOpacity={0.7}>
             {recipe.image ? (
               <Image source={{ uri: recipe.image }} style={styles.image} />
@@ -72,7 +102,8 @@ export function RecipeListModal() {
               </View>
             </View>
           </TouchableOpacity>
-        ))}
+          ))
+        )}
       </ScrollView>
     </View>
   );
@@ -99,6 +130,24 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     paddingHorizontal: 20,
     paddingBottom: 12,
+  },
+  search: {
+    marginHorizontal: 16,
+    marginBottom: 12,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    fontSize: 15,
+    backgroundColor: '#f2f2f2',
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: '#e5e5e5',
+  },
+  emptyText: {
+    fontSize: 14,
+    color: '#888',
+    textAlign: 'center',
+    paddingHorizontal: 20,
+    paddingTop: 32,
   },
   scroll: {
     flex: 1,
