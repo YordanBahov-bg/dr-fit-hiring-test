@@ -10,6 +10,8 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import { fetchRecipes, Recipe } from '../api/recipes';
+import { RecipeIngredients } from './RecipeIngredients';
+import { RecipeDetail } from './RecipeDetail';
 
 // Matches when any word in the title starts with the query (case-insensitive).
 // e.g. "p" matches "Thai Peanut Noodles" and "Quinoa Stuffed Peppers".
@@ -27,6 +29,7 @@ export function RecipeListModal() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [query, setQuery] = useState('');
+  const [selectedId, setSelectedId] = useState<number | null>(null);
 
   useEffect(() => {
     fetchRecipes()
@@ -56,6 +59,12 @@ export function RecipeListModal() {
     );
   }
 
+  if (selectedId !== null) {
+    return (
+      <RecipeDetail id={selectedId} onBack={() => setSelectedId(null)} />
+    );
+  }
+
   const filtered = recipes.filter((recipe) =>
     titleMatchesQuery(recipe.title, query)
   );
@@ -78,7 +87,12 @@ export function RecipeListModal() {
           <Text style={styles.emptyText}>No recipes match “{query.trim()}”</Text>
         ) : (
           filtered.map((recipe) => (
-          <TouchableOpacity key={recipe.id} style={styles.card} activeOpacity={0.7}>
+          <TouchableOpacity
+            key={recipe.id}
+            style={styles.card}
+            activeOpacity={0.7}
+            onPress={() => setSelectedId(recipe.id)}
+          >
             {recipe.image ? (
               <Image source={{ uri: recipe.image }} style={styles.image} />
             ) : (
@@ -89,16 +103,7 @@ export function RecipeListModal() {
               <Text style={styles.prepTime}>Prep: {recipe.prep_time} min</Text>
               <View style={styles.ingredientsBlock}>
                 <Text style={styles.ingredientsHeader}>Ingredients:</Text>
-                {Array.isArray(recipe.ingredients) ? (
-                  recipe.ingredients.map((ing, idx) => (
-                    <Text key={idx} style={styles.ingredientLine}>
-                      • {ing.name}
-                      {ing.weight ? ` — ${ing.weight}${ing.unit ?? ''}` : ''}
-                    </Text>
-                  ))
-                ) : (
-                  <Text style={styles.ingredientLine}>{recipe.ingredients}</Text>
-                )}
+                <RecipeIngredients ingredients={recipe.ingredients} />
               </View>
             </View>
           </TouchableOpacity>
@@ -192,10 +197,5 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     marginBottom: 4,
     color: '#333',
-  },
-  ingredientLine: {
-    fontSize: 13,
-    color: '#444',
-    lineHeight: 18,
   },
 });
