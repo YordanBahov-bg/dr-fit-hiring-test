@@ -1,4 +1,4 @@
-const API_BASE = 'http://localhost:8080';
+const API_BASE = 'http://192.168.18.6:8080';
 
 export type Ingredient = {
   name: string;
