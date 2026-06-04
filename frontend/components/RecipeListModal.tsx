@@ -1,33 +1,36 @@
-import React, { useEffect, useState } from 'react';
+import { observer } from 'mobx-react-lite';
+import React, { useEffect } from 'react';
 import {
-  View,
-  Text,
+  ActivityIndicator,
   Image,
   ScrollView,
   StyleSheet,
+  Text,
   TouchableOpacity,
-  ActivityIndicator,
+  View,
 } from 'react-native';
-import { fetchRecipes, Recipe } from '../api/recipes';
+import useSWR from 'swr';
+import { fetchRecipes } from '../api/recipes';
+import { recipeStore } from '../store/recipe.store';
+import SearchBar from './searchBar';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { RootStackParamList } from '../App';
+import { useNavigation } from '@react-navigation/native';
 
-export function RecipeListModal() {
-  const [recipes, setRecipes] = useState<Recipe[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+export const RecipeListModal = observer(() => {
+  const { error, isLoading, data: recipes } = useSWR('recipe', fetchRecipes)
+
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+
 
   useEffect(() => {
-    fetchRecipes()
-      .then((data) => {
-        setRecipes(data);
-        setLoading(false);
-      })
-      .catch((e) => {
-        setError(String(e));
-        setLoading(false);
-      });
-  }, []);
+    if (recipes) {
+      recipeStore.setRecipes(recipes)
+    }
+  }, [recipes])
 
-  if (loading) {
+
+  if (isLoading) {
     return (
       <View style={styles.center}>
         <ActivityIndicator size="large" />
@@ -42,14 +45,36 @@ export function RecipeListModal() {
       </View>
     );
   }
+  if (!recipes || recipes.length == 0) {
+    return (
+      <View style={styles.center}>
+        <Text style={styles.errorText}>Error: {error}</Text>
+      </View>
+    );
+  }
 
   return (
     <View style={styles.container}>
+      <SearchBar />
       <Text style={styles.header}>Recipes</Text>
       <ScrollView style={styles.scroll}>
-        {recipes.map((recipe) => (
-          <TouchableOpacity key={recipe.id} style={styles.card} activeOpacity={0.7}>
-            <Image source={{ uri: recipe.image }} style={styles.image} />
+        {recipeStore.filteredRecipes.map((recipe) => (
+          <TouchableOpacity key={recipe.id} style={styles.card} activeOpacity={0.7}
+            onPress={() => navigation.navigate('RecipeDetail', { id: recipe.id })}
+          >
+            {recipe.image ? <Image source={{ uri: recipe.image }} style={styles.image} /> :
+              <View style={{
+                height: 80,
+                backgroundColor: '#dadada',
+                justifyContent: 'center',
+                alignItems: 'center'
+              }}>
+                <Text
+                  style={{
+                    textAlign: 'center'
+                  }}>Image Not Found</Text>
+              </View>
+            }
             <View style={styles.cardBody}>
               <Text style={styles.title}>{recipe.title}</Text>
               <Text style={styles.prepTime}>Prep: {recipe.prep_time} min</Text>
@@ -67,7 +92,7 @@ export function RecipeListModal() {
       </ScrollView>
     </View>
   );
-}
+})
 
 const styles = StyleSheet.create({
   container: {

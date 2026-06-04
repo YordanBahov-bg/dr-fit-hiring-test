@@ -38,6 +38,9 @@ func GetRecipe(c *fiber.Ctx) error {
 			break
 		}
 	}
+	if found == nil {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "invalid id"})
+	}
 
 	return c.JSON(found)
 }
